@@ -1,48 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><script data-tahta>(()=>{const C={"move": [["KeyW", "▲"], ["KeyA", "◀"], ["KeyS", "▼"], ["KeyD", "▶"]], "act": "Space:Hızlan KeyC:Kamera KeyR:Baştan KeyH:Arayüz KeyM:Ses KeyP:Duraklat Enter:Başla", "look": 0};
-let on=new URLSearchParams(location.search).get('tahta')==='1',held=new Map();
-const el=(t,s,x)=>{const e=document.createElement(t);e.style.cssText=s;if(x)e.textContent=x;return e};
-const B='pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;font:700 17px system-ui,sans-serif;color:#fff;background:rgba(10,30,50,.7);border:2px solid rgba(255,255,255,.6);border-radius:14px;min-width:68px;height:68px;padding:0 12px;';
-const key=(type,c)=>{const k=c==='Space'?' ':c.startsWith('Key')?c[3].toLowerCase():c.startsWith('Digit')?c[5]:c.startsWith('Shift')?'Shift':c;
-(document.activeElement||document.body).dispatchEvent(new KeyboardEvent(type,{code:c,key:k,shiftKey:c.startsWith('Shift')&&type==='keydown',bubbles:true,cancelable:true}))};
-const up=b=>{const c=held.get(b);if(c){held.delete(b);key('keyup',c)}};
-const btn=(c,l)=>{let latch=c[0]==='*';if(latch)c=c.slice(1);const b=el('button',B,l.replace('_',' '));
-b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();
-if(c.startsWith('Wheel')){const t=document.querySelector('#screen')||document.querySelector('canvas');t.dispatchEvent(new WheelEvent('wheel',{deltaY:c==='Wheel-'?-150:150,bubbles:true,cancelable:true}));return}
-if(latch&&held.has(b)){up(b);b.style.background='rgba(10,30,50,.7)';return}
-b.setPointerCapture(e.pointerId);held.set(b,c);key('keydown',c);if(latch)b.style.background='#d97a00'};
-if(!latch)b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>up(b);return b};
-const stick=codes=>{const s=el('div','position:absolute;left:20px;bottom:20px;width:180px;height:180px;border-radius:50%;pointer-events:auto;touch-action:none;background:rgba(10,30,50,.45);border:3px solid rgba(255,255,255,.6)'),n=el('div','position:absolute;left:55px;top:55px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.8)');s.append(n);
-const now=[0,0,0,0];let id=null;
-const set=w=>w.forEach((v,i)=>{if(v!==now[i]){now[i]=v;key(v?'keydown':'keyup',codes[i])}});
-const mv=e=>{if(e.pointerId!==id)return;const r=s.getBoundingClientRect();let x=(e.clientX-r.left)/90-1,y=(e.clientY-r.top)/90-1;const d=Math.max(1,Math.hypot(x,y));x/=d;y/=d;n.style.transform=`translate(${x*55}px,${y*55}px)`;set([+(y<-.35),+(x<-.35),+(y>.35),+(x>.35)])};
-const end=()=>{id=null;n.style.transform='';set([0,0,0,0])};
-s.onpointerdown=e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;s.setPointerCapture(id);mv(e)};s.onpointermove=mv;s.onpointerup=s.onpointercancel=s.onlostpointercapture=end;addEventListener('blur',end);s.end=end;return s};
-const root=el('div','position:fixed;inset:0;z-index:2147483647;pointer-events:none');
-const top=el('div','position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap');
-const tog=el('button',B+'height:52px'),full=el('button',B+'height:52px','Tam ekran'),hide=el('button',B+'height:52px','Tuşları gizle');
-const keys=el('div','position:absolute;inset:0'),dp=el('div','position:absolute;left:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(2,76px);gap:8px');
-let st=null;if(C.move[0]&&C.move[0][0]!=='ArrowUp')st=stick(C.move.map(m=>m[0]));else C.move.forEach(([c,l],i)=>{const b=btn(c,l);b.style.gridArea=['1/2','2/1','2/2','2/3'][i];dp.append(b)});
-const act=el('div','position:absolute;right:16px;bottom:16px;display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:8px;max-width:min(520px,50vw)');
-C.act.split(' ').filter(Boolean).forEach(a=>act.append(btn(...a.split(':'))));
-if(st)keys.append(st);else if(C.move.length)keys.append(dp);keys.append(act);
-const css=el('style','','#stick,#boost{display:none!important}');const draw=()=>{[...held.keys()].forEach(up);st&&st.end();on&&st?document.head.append(css):css.remove();tog.textContent='Akıllı tahta: '+(on?'açık':'kapalı');keys.hidden=!on;hide.hidden=!on;keys.style.display=on?'':'none';hide.style.display=on?'':'none'};
-tog.onclick=()=>{on=!on;draw()};
-full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
-hide.onclick=()=>{const h=keys.style.display!=='none';keys.style.display=h?'none':'';hide.textContent=h?'Tuşları göster':'Tuşları gizle'};
-top.append(tog,full,hide);root.append(keys,top);
-addEventListener('contextmenu',e=>{if(on)e.preventDefault()});addEventListener('blur',()=>[...held.keys()].forEach(up));
-if(C.look){let lock=null,p=null;const P=Element.prototype,real=P.requestPointerLock,exit=document.exitPointerLock.bind(document),desc=Object.getOwnPropertyDescriptor(Document.prototype,'pointerLockElement');
-const tell=()=>document.dispatchEvent(new Event('pointerlockchange'));
-Object.defineProperty(document,'pointerLockElement',{configurable:true,get:()=>on?lock:desc.get.call(document)});
-P.requestPointerLock=function(o){if(!on)return real.call(this,o);lock=this;setTimeout(tell);return Promise.resolve()};
-document.exitPointerLock=()=>{if(!on)return exit();lock=null;setTimeout(tell)};
-addEventListener('pointerdown',e=>{if(on&&e.target.tagName==='CANVAS')p={id:e.pointerId,x:e.clientX,y:e.clientY}},true);
-addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;document.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,movementX:(e.clientX-p.x)*1.6,movementY:(e.clientY-p.y)*1.6}));p.x=e.clientX;p.y=e.clientY},true);
-addEventListener('pointerup',()=>p=null,true);addEventListener('pointercancel',()=>p=null,true)}
-const go=()=>{document.documentElement.append(root);draw()};
-document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go();
-})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Boğazın Ejderi • İstanbul</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102437;color:ivory;overflow:hidden;user-select:none;font-family:'Segoe UI',Arial,sans-serif;touch-action:none}
